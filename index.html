@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a1f2b">
+<title>Eyelid Anemia Check</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.5" fill="#fff"/></svg><b>Eyelid Anemia Check</b><span class="tag">Screening aid · not a diagnosis</span></header>
+
+<main>
+  <div class="steps" id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <!-- 1. intro -->
+  <section id="s-intro" class="screen on">
+    <h1>Check your inner eyelid for signs of anemia</h1>
+    <p>Pull down your lower eyelid and take a photo. The app looks at how red the inside is. A pale inner eyelid can be a sign of low hemoglobin (anemia).</p>
+    <ul class="facts">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Your photo stays on this phone.</b> The check runs on the device and your photo is never uploaded. The app only counts anonymous uses (for example "a check was done"), with no photo or personal details.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><b>This is not a diagnosis.</b> Only a blood test can tell you your hemoglobin. Use this to decide whether to get one.</span></li>
+    </ul>
+    <div class="card">
+      <h2>About you</h2>
+      <p class="small">Used only to pick the right anemia cutoff. It isn't saved.</p>
+      <div class="grid">
+        <label>Sex<select id="sex"><option value="">Prefer not to say</option><option value="F">Female</option><option value="M">Male</option></select></label>
+        <label>Age<input id="age" type="number" min="1" max="110" inputmode="numeric" placeholder="Years"></label>
+      </div>
+      <label class="check" id="pregRow" hidden><input type="checkbox" id="pregnant"> I'm pregnant</label>
+    </div>
+    <label class="check"><input type="checkbox" id="agree"> I understand this is a screening aid, not a medical diagnosis.</label>
+    <div class="err" id="camErr" role="alert" hidden></div>
+    <button class="btn primary" id="start" disabled>Start camera</button>
+    <button class="btn ghost" id="uploadBtn">Use a photo instead</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p class="pill load" id="modelStatus">Loading the model…</p>
+  </section>
+
+  <!-- 2. camera -->
+  <section id="s-cam" class="screen">
+    <div class="tips"><b>For a good photo</b>
+      <span>Bright, even light (a window is best)</span><span>No flash</span>
+      <span>Pull the lower lid down so the pink part fills the oval</span><span>Hold still</span>
+      <span class="wide">Optional: hold plain white paper in the small dashed box</span></div>
+    <div class="viewer" id="viewer">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="guide" id="guide"><span>Inner eyelid here</span></div>
+      <div class="card-guide" id="cardGuide"><span>White paper here (optional)</span></div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="back1">Back</button>
+      <button class="btn ghost" id="flip">Switch camera</button>
+      <button class="btn primary shoot" id="shoot">Take photo</button>
+    </div>
+  </section>
+
+  <!-- 3. review -->
+  <section id="s-review" class="screen">
+    <h2>Check the photo</h2>
+    <canvas id="preview" role="img" aria-label="Your photo, with the part the app checks shown bright"></canvas>
+    <ul id="checks" class="checks"></ul>
+    <div class="row">
+      <button class="btn ghost" id="retake">Retake</button>
+      <button class="btn primary" id="analyze">Check for anemia</button>
+    </div>
+    <button class="link" id="anyway" hidden>Check anyway (results may be wrong)</button>
+  </section>
+
+  <!-- 4. result -->
+  <section id="s-result" class="screen">
+    <div id="result" aria-live="polite"></div>
+    <div class="card warn">
+      <b>Get medical help right away</b> if you have chest pain, trouble breathing, fainting, or a very fast heartbeat.
+    </div>
+    <button class="btn primary" id="again">Check again</button>
+  </section>
+</main>
+
+<footer>For research and education. Not a medical device and not a diagnosis. Not reviewed or approved by any regulator.<br>
+Model trained on the Eyes-defy-anemia dataset (Maglietta, Griseta, Clemente, Guarini, Dimauro; IEEE DataPort, doi:10.21227/t5s2-4j73). Thank you to its authors.</footer>
+
+<canvas id="work" hidden></canvas>
+<script src="config.js"></script>
+<script src="eyelid.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

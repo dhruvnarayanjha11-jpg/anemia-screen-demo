@@ -45,12 +45,14 @@
       <span class="wide">Optional: hold plain white paper in the small dashed box</span></div>
     <div class="viewer" id="viewer">
       <video id="video" playsinline muted autoplay></video>
+      <canvas id="focusOut" class="focus-out" hidden></canvas>
       <div class="guide" id="guide"><span>Inner eyelid here</span></div>
       <div class="card-guide" id="cardGuide"><span>White paper here (optional)</span></div>
     </div>
     <div class="row">
       <button class="btn ghost" id="back1">Back</button>
       <button class="btn ghost" id="flip">Switch camera</button>
+      <button class="btn ghost" id="blurBtn" aria-pressed="true">Blur: on</button>
       <button class="btn primary shoot" id="shoot">Take photo</button>
     </div>
   </section>
@@ -83,6 +85,7 @@ Model trained on the Eyes-defy-anemia dataset (Maglietta, Griseta, Clemente, Gua
 <canvas id="work" hidden></canvas>
 <script src="config.js"></script>
 <script src="eyelid.js"></script>
+<script src="focus.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

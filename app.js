@@ -79,6 +79,7 @@ async function startCamera() {
     $("#video").srcObject = stream;
     $("#video").style.transform = facing === "user" ? "scaleX(-1)" : "";
     show("s-cam");
+    if (blurOn) FaceFocus.start($("#video"), $("#focusOut"), [$("#guide"), $("#cardGuide")]);
   } catch (e) {
     show("s-intro");
     const el = $("#camErr");
@@ -86,9 +87,18 @@ async function startCamera() {
     el.hidden = false;
   }
 }
-function stopCamera() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+function stopCamera() { FaceFocus.stop(); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 $("#start").onclick = () => { track("camera_started"); startCamera(); };
 $("#flip").onclick = () => { facing = facing === "environment" ? "user" : "environment"; startCamera(); };
+// Blur everything but your face and the eyelid oval (preview only; the photo stays unblurred).
+let blurOn = true;
+$("#blurBtn").onclick = () => {
+  blurOn = !blurOn;
+  $("#blurBtn").textContent = "Blur: " + (blurOn ? "on" : "off");
+  $("#blurBtn").setAttribute("aria-pressed", blurOn);
+  if (blurOn && stream) FaceFocus.start($("#video"), $("#focusOut"), [$("#guide"), $("#cardGuide")]);
+  else FaceFocus.stop();
+};
 $("#back1").onclick = () => { stopCamera(); show("s-intro"); };
 
 $("#shoot").onclick = () => {

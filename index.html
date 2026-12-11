@@ -41,12 +41,18 @@
   <section id="s-cam" class="screen">
     <div class="tips"><b>For a good photo</b>
       <span>Bright, even light (a window is best)</span><span>No flash</span>
-      <span>Pull the lower lid down so the pink part fills the oval</span><span>Hold still</span>
+      <span>Pull the lower lid down so the pink part fills the eyelid outline</span><span>Hold still</span>
       <span class="wide">Optional: hold plain white paper in the small dashed box</span></div>
     <div class="viewer" id="viewer">
       <video id="video" playsinline muted autoplay></video>
       <canvas id="focusOut" class="focus-out" hidden></canvas>
-      <div class="guide" id="guide"><span>Inner eyelid here</span></div>
+      <!-- Eyelid-shaped guide. The path is the #guide box (left 12%, top 40%, 76% x 20%) in viewer
+           percent; keep it in sync with .guide in style.css and softEyelid() in focus.js. -->
+      <svg class="guide-shape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="dim" fill-rule="evenodd" d="M0 0H100V100H0Z M12 41Q50 49 88 41Q50 79 12 41Z"/>
+        <path class="line" d="M12 41Q50 49 88 41Q50 79 12 41Z"/>
+      </svg>
+      <div class="guide" id="guide" data-shape="eyelid"><span>Inner eyelid here</span></div>
       <div class="card-guide" id="cardGuide"><span>White paper here (optional)</span></div>
     </div>
     <div class="row">

@@ -45,6 +45,21 @@
     mctx.restore();
   }
 
+  // Lower-eyelid crescent inside its box, in 0..1 box units (same shape as the SVG guide).
+  function softEyelid(x, y, w, h) {
+    const P = (u, v) => [x + u * w, y + v * h];
+    mctx.save();
+    if (canFilter) mctx.filter = `blur(${Math.max(2, h * 0.08)}px)`;
+    mctx.beginPath();
+    mctx.moveTo(...P(0, 0.05));
+    mctx.quadraticCurveTo(...P(0.5, 0.45), ...P(1, 0.05));
+    mctx.quadraticCurveTo(...P(0.5, 1.95), ...P(0, 0.05));
+    mctx.closePath();
+    mctx.fillStyle = mctx.strokeStyle = "#000"; mctx.lineWidth = h * 0.15; mctx.lineJoin = "round";
+    mctx.fill(); mctx.stroke(); // the stroke adds a little margin around the shape
+    mctx.restore();
+  }
+
   function frame() {
     raf = requestAnimationFrame(frame);
     const VW = video.videoWidth, VH = video.videoHeight;
@@ -74,7 +89,8 @@
     for (const el of guides) {
       if (!el || el.offsetParent === null) continue;
       const r = toVideo(el, VW, VH);
-      softEllipse((r.x + r.w / 2) * k, (r.y + r.h / 2) * k, r.w * k * 0.75, r.h * k * 0.75);
+      if (el.dataset.shape === "eyelid") softEyelid(r.x * k, r.y * k, r.w * k, r.h * k);
+      else softEllipse((r.x + r.w / 2) * k, (r.y + r.h / 2) * k, r.w * k * 0.75, r.h * k * 0.75);
     }
 
     sctx.globalCompositeOperation = "source-over";

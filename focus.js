@@ -5,7 +5,8 @@
 (() => {
   const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
   const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite";
-  const BLUR = 16;
+  const BLUR = 12;      // at preview size
+  const MAX_W = 720;    // preview resolution cap
 
   let detector = null, loading = null, raf = 0, video = null, out = null, guides = [];
   let face = null, missed = 0, lastTs = -1, gen = 0;
@@ -46,8 +47,15 @@
 
   function frame() {
     raf = requestAnimationFrame(frame);
-    const W = video.videoWidth, H = video.videoHeight;
-    if (!W || !H || !detector) return;
+    const VW = video.videoWidth, VH = video.videoHeight;
+    if (!VW || !VH || !detector) return;
+    try { draw(VW, VH); }
+    catch (e) { console.warn("Face focus stopped:", e); window.FaceFocus.stop(); } // fall back to the plain preview
+  }
+
+  function draw(VW, VH) {
+    // The preview only needs screen resolution; full camera frames are too slow to blur every frame.
+    const k = Math.min(1, MAX_W / VW), W = Math.round(VW * k), H = Math.round(VH * k);
     if (out.width !== W || out.height !== H) { out.width = sharp.width = mask.width = W; out.height = sharp.height = mask.height = H; }
     let ts = performance.now(); if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
 
@@ -55,7 +63,7 @@
     const d = detector.detectForVideo(video, ts).detections;
     if (d.length) {
       const b = d.reduce((a, c) => c.boundingBox.width * c.boundingBox.height > a.boundingBox.width * a.boundingBox.height ? c : a).boundingBox;
-      const n = { x: b.originX, y: b.originY, w: b.width, h: b.height }, s = 0.35;
+      const n = { x: b.originX * k, y: b.originY * k, w: b.width * k, h: b.height * k }, s = 0.35;
       face = face ? { x: face.x + (n.x - face.x) * s, y: face.y + (n.y - face.y) * s, w: face.w + (n.w - face.w) * s, h: face.h + (n.h - face.h) * s } : n;
       missed = 0;
     } else if (++missed > 15) face = null;
@@ -65,17 +73,17 @@
     if (face) softEllipse(face.x + face.w / 2, face.y + face.h * 0.42, face.w * 1.05, face.h * 1.3);
     for (const el of guides) {
       if (!el || el.offsetParent === null) continue;
-      const r = toVideo(el, W, H);
-      softEllipse(r.x + r.w / 2, r.y + r.h / 2, r.w * 0.75, r.h * 0.75);
+      const r = toVideo(el, VW, VH);
+      softEllipse((r.x + r.w / 2) * k, (r.y + r.h / 2) * k, r.w * k * 0.75, r.h * k * 0.75);
     }
 
     sctx.globalCompositeOperation = "source-over";
     sctx.clearRect(0, 0, W, H); sctx.drawImage(video, 0, 0, W, H);
     sctx.globalCompositeOperation = "destination-in"; sctx.drawImage(mask, 0, 0);
 
-    const ctx = out.getContext("2d");
+    const ctx = out.getContext("2d"), px = BLUR * k * 1.5;
     if (canFilter) {
-      ctx.filter = `blur(${BLUR}px)`; ctx.drawImage(video, -BLUR, -BLUR, W + 2 * BLUR, H + 2 * BLUR); ctx.filter = "none";
+      ctx.filter = `blur(${px}px)`; ctx.drawImage(video, -px, -px, W + 2 * px, H + 2 * px); ctx.filter = "none";
     } else { // Safari: downscale then upscale
       small.width = Math.max(1, W / 8 | 0); small.height = Math.max(1, H / 8 | 0);
       smctx.drawImage(video, 0, 0, small.width, small.height); ctx.drawImage(small, 0, 0, W, H);
